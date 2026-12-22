@@ -10,6 +10,7 @@ import sys
 import time
 import urllib.request
 
+AIRPLAY_STATE_FILE = "/run/amp-control-airplay"  # written by the hooks
 SSDP_GROUP = "239.255.255.250"
 SSDP_PORT = 1900
 # Seconds after a TV announcement: the TV can need a moment to report its new state
@@ -35,15 +36,15 @@ def main():
     ssdp = open_ssdp_socket()
     hooks = open_hook_socket()
 
-    airplay_active = False
+    airplay_active = saved_airplay_state()
     tv = None
-    amp_on = False
+    amp_on = airplay_active
     last_active = 0
     next_poll = 0
     extra_checks = []  # times of the TV checks after an announcement, earliest first
 
-    switch_relay(False)
-    log("AirPlay: inactive")
+    log(f"AirPlay: {'active' if airplay_active else 'inactive'}")
+    switch_relay(amp_on)
 
     while True:
         readable, _, _ = select.select([ssdp, hooks], [], [], 1)
@@ -75,6 +76,15 @@ def main():
         if want_on != amp_on:
             switch_relay(want_on)
             amp_on = want_on
+
+
+def saved_airplay_state():
+    """Return whether AirPlay was active at the last hook call since boot."""
+    try:
+        with open(AIRPLAY_STATE_FILE) as state_file:
+            return state_file.read().strip() == "on"
+    except FileNotFoundError:
+        return False
 
 
 def tv_state():

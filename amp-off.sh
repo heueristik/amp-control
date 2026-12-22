@@ -1,3 +1,4 @@
 #!/bin/sh
 # Template: install.sh replaces the port.
+echo off > /run/amp-control-airplay
 python3 -c 'import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM).sendto(b"off", ("127.0.0.1", @HOOK_PORT@))'

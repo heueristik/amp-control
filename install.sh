@@ -27,9 +27,11 @@ hook_port=$(sed -n 's/^HOOK_PORT=//p' .env)
 [ -n "$hook_port" ] || fail "HOOK_PORT is missing in $directory/.env."
 
 install_template amp-control.service /etc/systemd/system/amp-control.service 644
+install_template amp-control.tmpfiles.conf /etc/tmpfiles.d/amp-control.conf 644
 install_template amp-on.sh /usr/local/bin/amp-on.sh 755
 install_template amp-off.sh /usr/local/bin/amp-off.sh 755
 
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/amp-control.conf
 sudo systemctl daemon-reload
 sudo systemctl enable amp-control
 sudo systemctl restart amp-control

@@ -27,13 +27,13 @@ All settings are in `.env`, which git ignores. [env.example](env.example) descri
 
 ## Shairport Sync
 
-Add the content of [shairport-sync.conf.snippet](shairport-sync.conf.snippet) to `/etc/shairport-sync.conf`. If the file already has a `sessioncontrol` section, merge the settings into it. Then restart the receiver:
+Add the content of [shairport-sync.conf.snippet](shairport-sync.conf.snippet) to `/etc/shairport-sync.conf`. The default file already has a `sessioncontrol` section: put the four settings inside it, because a second section is an error. Then restart the receiver:
 
 ```bash
 sudo systemctl restart shairport-sync
 ```
 
-The hooks send the text `on` or `off` as a UDP packet to `127.0.0.1`, port `HOOK_PORT`. To test the relay without AirPlay, run:
+The hooks send the text `on` or `off` as a UDP packet to `127.0.0.1`, port `HOOK_PORT`. They run when playback starts and stops, not when a device connects. They also save the state in `/run/amp-control-airplay`, so that a restart of the service during playback does not lose it. To test the relay without AirPlay, run:
 
 ```bash
 amp-on.sh

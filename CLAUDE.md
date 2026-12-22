@@ -11,6 +11,6 @@ A Raspberry Pi is the AirPlay 2 receiver for an Atoll MA100 power amp. `amp-cont
 
 ## Design
 
-- The Shairport Sync hooks send `on` and `off` over UDP to `127.0.0.1`, port `HOOK_PORT`.
+- The Shairport Sync hooks send `on` and `off` over UDP to `127.0.0.1`, port `HOOK_PORT`. They also write the state to `/run/amp-control-airplay`, which the script reads when it starts.
 - An SSDP packet from the TV triggers a check of its REST API, `http://TV_IP:8001/api/v2/`. A periodic check covers missed packets.
 - State changes go to the journal.
