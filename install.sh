@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install or update the systemd service for this clone. Run as the user that the service runs as.
+# Install or update the systemd service and the Shairport Sync hooks for this clone. Run as the user that the service runs as.
 set -eu
 
 directory=$(cd "$(dirname "$0")" && pwd)
@@ -19,6 +19,17 @@ fi
 
 sed -e "s|@USER@|$(id -un)|" -e "s|@DIRECTORY@|$directory|" "$directory/amp-control.service" |
     sudo tee /etc/systemd/system/amp-control.service >/dev/null
+
+hook_port=$(sed -n 's/^HOOK_PORT=//p' "$directory/.env")
+if [ -z "$hook_port" ]; then
+    echo "HOOK_PORT is missing in $directory/.env." >&2
+    exit 1
+fi
+for hook in amp-on.sh amp-off.sh; do
+    sed "s|@HOOK_PORT@|$hook_port|" "$directory/$hook" | sudo tee "/usr/local/bin/$hook" >/dev/null
+    sudo chmod 755 "/usr/local/bin/$hook"
+done
+
 sudo systemctl daemon-reload
 sudo systemctl enable amp-control
 sudo systemctl restart amp-control
