@@ -1,14 +1,14 @@
-# Template: install.sh replaces @USER@ and @DIRECTORY@.
+# Template: install.sh fills in the user and the directory.
 [Unit]
 Description=Amp 12 V trigger control (AirPlay and TV)
 Wants=network-online.target
 After=network-online.target
 
 [Service]
-EnvironmentFile=@DIRECTORY@/.env
-ExecStart=/usr/bin/python3 -u @DIRECTORY@/amp-control.py
 User=@USER@
 SupplementaryGroups=gpio
+EnvironmentFile=@DIRECTORY@/.env
+ExecStart=/usr/bin/python3 @DIRECTORY@/amp-control.py
 Restart=always
 RestartSec=5
 

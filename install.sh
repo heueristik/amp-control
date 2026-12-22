@@ -1,34 +1,34 @@
 #!/bin/sh
-# Install or update the systemd service and the Shairport Sync hooks for this clone. Run as the user that the service runs as.
+# Install or update the systemd service and the Shairport Sync hooks for this clone.
+# Run as the user that the service runs as.
 set -eu
 
-directory=$(cd "$(dirname "$0")" && pwd)
+fail() {
+    echo "$1" >&2
+    exit 1
+}
 
-if [ "$(id -u)" -eq 0 ]; then
-    echo "Run install.sh without sudo: it asks for sudo when needed." >&2
-    exit 1
-fi
-if [ ! -f "$directory/.env" ]; then
-    echo "$directory/.env is missing: copy env.example to .env and set TV_IP." >&2
-    exit 1
-fi
-if ! command -v pinctrl >/dev/null; then
-    echo "pinctrl is missing: install the package raspi-utils." >&2
-    exit 1
-fi
+# Fill in the template $1 and install it as $2 with the file mode $3.
+install_template() {
+    sed -e "s|@USER@|$user|" -e "s|@DIRECTORY@|$directory|" -e "s|@HOOK_PORT@|$hook_port|" "$1" |
+        sudo tee "$2" >/dev/null
+    sudo chmod "$3" "$2"
+}
 
-sed -e "s|@USER@|$(id -un)|" -e "s|@DIRECTORY@|$directory|" "$directory/amp-control.service" |
-    sudo tee /etc/systemd/system/amp-control.service >/dev/null
+cd "$(dirname "$0")"
+directory=$(pwd)
+user=$(id -un)
 
-hook_port=$(sed -n 's/^HOOK_PORT=//p' "$directory/.env")
-if [ -z "$hook_port" ]; then
-    echo "HOOK_PORT is missing in $directory/.env." >&2
-    exit 1
-fi
-for hook in amp-on.sh amp-off.sh; do
-    sed "s|@HOOK_PORT@|$hook_port|" "$directory/$hook" | sudo tee "/usr/local/bin/$hook" >/dev/null
-    sudo chmod 755 "/usr/local/bin/$hook"
-done
+[ "$user" != root ] || fail "Run install.sh without sudo: it asks for sudo when needed."
+[ -f .env ] || fail "$directory/.env is missing: copy env.example to .env and set TV_IP."
+command -v pinctrl >/dev/null || fail "pinctrl is missing: install the package raspi-utils."
+
+hook_port=$(sed -n 's/^HOOK_PORT=//p' .env)
+[ -n "$hook_port" ] || fail "HOOK_PORT is missing in $directory/.env."
+
+install_template amp-control.service /etc/systemd/system/amp-control.service 644
+install_template amp-on.sh /usr/local/bin/amp-on.sh 755
+install_template amp-off.sh /usr/local/bin/amp-off.sh 755
 
 sudo systemctl daemon-reload
 sudo systemctl enable amp-control
