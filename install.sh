@@ -20,7 +20,7 @@ directory=$(pwd)
 user=$(id -un)
 
 [ "$user" != root ] || fail "Run install.sh without sudo: it asks for sudo when needed."
-[ -f .env ] || fail "$directory/.env is missing: copy env.example to .env and set TV_IP."
+[ -f .env ] || fail "$directory/.env is missing: copy env.example to .env."
 command -v pinctrl >/dev/null || fail "pinctrl is missing: install the package raspi-utils."
 
 hook_port=$(sed -n 's/^HOOK_PORT=//p' .env)

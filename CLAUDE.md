@@ -1,6 +1,6 @@
 # Project context
 
-A Raspberry Pi is the AirPlay 2 receiver for an Atoll MA100 power amp. `amp-control.py` switches the 12 V trigger of the amp from AirPlay and Samsung TV state. See `README.md` for the wiring and the installation.
+A Raspberry Pi is the AirPlay 2 receiver for an Atoll MA100 power amp. `amp-control.py` switches the 12 V trigger of the amp from the AirPlay state. See `README.md` for the wiring and the installation.
 
 ## Setup
 
@@ -13,5 +13,5 @@ A Raspberry Pi is the AirPlay 2 receiver for an Atoll MA100 power amp. `amp-cont
 ## Design
 
 - The Shairport Sync hooks send `on` and `off` over UDP to `127.0.0.1`, port `HOOK_PORT`. They also write the state to `/run/amp-control-airplay`, which the script reads when it starts.
-- An SSDP packet from the TV triggers a check of its REST API, `http://TV_IP:8001/api/v2/`. A periodic check covers missed packets.
+- The TV does not switch the amp. Its optical output is always active, so the cable to the D1 is connected only for movies.
 - State changes go to the journal.

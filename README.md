@@ -1,6 +1,6 @@
 # amp-control
 
-Switches the 12 V trigger input of an Atoll MA100 amplifier with a relay on a Raspberry Pi 4. The amp turns on when AirPlay (Shairport Sync) plays or the Samsung TV is on. It turns off a set time after both are inactive.
+Switches the 12 V trigger input of an Atoll MA100 amplifier with a relay on a Raspberry Pi 4. The amp turns on when AirPlay (Shairport Sync) plays. It turns off a set time after playback stops.
 
 ## Requirements
 
@@ -13,7 +13,6 @@ Switches the 12 V trigger input of an Atoll MA100 amplifier with a relay on a Ra
 gh repo clone heueristik/amp-control
 cd amp-control
 cp env.example .env
-nano .env        # set TV_IP
 ./install.sh
 ```
 
@@ -33,7 +32,7 @@ Add the content of [shairport-sync.conf.snippet](shairport-sync.conf.snippet) to
 sudo systemctl restart shairport-sync
 ```
 
-The hooks send the text `on` or `off` as a UDP packet to `127.0.0.1`, port `HOOK_PORT`. They run when playback starts and stops, not when a device connects. They also save the state in `/run/amp-control-airplay`, so that a restart of the service during playback does not lose it. To test the relay without AirPlay, run:
+The hooks send the text `on` or `off` as a UDP packet to `127.0.0.1`, port `HOOK_PORT`. They run when playback starts and stops, not when a device connects. They also save the state in `/run/amp-control-airplay`, so that a restart of the service during playback does not lose it. To switch the amp without AirPlay, for example for a movie over the optical input, run these scripts by hand. After `amp-off.sh`, the amp stays on for `OFF_DELAY`:
 
 ```bash
 amp-on.sh

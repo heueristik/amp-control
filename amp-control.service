@@ -1,8 +1,6 @@
 # Template: install.sh fills in the user and the directory.
 [Unit]
-Description=Amp 12 V trigger control (AirPlay and TV)
-Wants=network-online.target
-After=network-online.target
+Description=Amp 12 V trigger control (AirPlay)
 
 [Service]
 User=@USER@
